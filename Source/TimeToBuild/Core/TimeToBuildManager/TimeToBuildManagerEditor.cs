@@ -8,7 +8,7 @@ namespace TimeToBuild.Core
     [KSPAddon(KSPAddon.Startup.EditorAny, false)]
     public class TimeToBuildManagerEditor : TimeToBuildManager
     {
-        protected void OnSave(ConfigNode node)
+        protected new void OnSave(ConfigNode node)
         {
             if (!LaunchScheduler.LaunchScheduled) return;
 

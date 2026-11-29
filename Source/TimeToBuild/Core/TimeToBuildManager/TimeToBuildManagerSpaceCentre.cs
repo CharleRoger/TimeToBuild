@@ -49,7 +49,7 @@ namespace TimeToBuild.Core
             // Not used yet
         }
 
-        protected void OnSave(ConfigNode node)
+        protected new void OnSave(ConfigNode node)
         {
             base.OnSave(node);
         }
