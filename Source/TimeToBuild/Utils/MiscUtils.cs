@@ -15,6 +15,8 @@ namespace TimeToBuild.Utils
         public static readonly string VariableResearchCost = "Cost";
         public static readonly string VariableNumPartBuilds = "NumPartBuilds";
         public static readonly string VariableNumPartFlights = "NumPartFlights";
+        public static readonly string VariableNumVesselBuilds = "NumVesselBuilds";
+        public static readonly string VariableNumVesselFlights = "NumVesselFlights";
         public static readonly string VariableNumParts = "NumParts";
         public static readonly string VariableFacilityLevel = "FacilityLevel";
 
@@ -52,6 +54,8 @@ namespace TimeToBuild.Utils
             variables[VariableWetCost] = buildPart.WetCost;
             variables[VariableNumPartBuilds] = buildPart.NumPartBuilds;
             variables[VariableNumPartFlights] = buildPart.NumPartFlights;
+            variables[VariableNumVesselBuilds] = buildPart.NumVesselBuilds;
+            variables[VariableNumVesselFlights] = buildPart.NumVesselFlights;
 
             return variables;
         }
