@@ -17,9 +17,6 @@ namespace TimeToBuild.Utils
         public static readonly string VariableNumParts = "NumParts";
         public static readonly string VariableFacilityLevel = "FacilityLevel";
 
-        public static bool ScrapYardUseTracker => !(ScrapYard.ScrapYard.Instance is null) && ScrapYard.ScrapYard.Instance.Settings.CurrentSaveSettings.UseTracker;
-        public static bool ScrapYardUseInventory => !(ScrapYard.ScrapYard.Instance is null) && ScrapYard.ScrapYard.Instance.Settings.CurrentSaveSettings.UseInventory;
-
         public static double CurrentTime => HighLogic.LoadedSceneHasPlanetarium && !(Planetarium.fetch is null) ? Planetarium.GetUniversalTime() : HighLogic.CurrentGame.flightState.universalTime;
 
         public static float GetFacilityLevel(SpaceCenterFacility facility)

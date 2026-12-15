@@ -5,6 +5,7 @@ using TimeToBuild.Utils;
 using static TimeToBuild.Utils.MiscUtils;
 using TimeToBuild.Core;
 using TimeToBuild.Work;
+using TimeToBuild.PartData;
 
 namespace TimeToBuild.Facilities
 {
@@ -39,6 +40,19 @@ namespace TimeToBuild.Facilities
             if (vessel is null) return;
 
             VesselToLaunch = vessel;
+
+            UpdatePartTrackerOnBuildComplete();
+        }
+
+        private void UpdatePartTrackerOnBuildComplete()
+        {
+            var shipConstruct = GetCurrentShipConstruct();
+            if (shipConstruct is null) return;
+
+            foreach (var part in shipConstruct.Parts)
+            {
+                TimeToBuildManager.Instance.Scenario.PartTracker.AddPartDatumValue(part, VariableNumBuilds, 1);
+            }
         }
 
         public override List<WorkChunk> ComputeWorkChunks()
@@ -128,8 +142,7 @@ namespace TimeToBuild.Facilities
 
             foreach (var partName in partDictionary.Keys)
             {
-                var inventoryParts = new List<ScrapYard.InventoryPart>();
-                if (ScrapYardUseInventory) inventoryParts = ScrapYard.ScrapYard.Instance.TheInventory.FindPartsByName(partName).ToList();
+                var storedParts = new List<PartDatum>();
 
                 for (int i = 0; i < partDictionary[partName].Count(); i++)
                 {
@@ -137,11 +150,10 @@ namespace TimeToBuild.Facilities
 
                     var buildPart = new WorkItemVessel.BuildPart();
 
-                    if (i < inventoryParts.Count())
+                    if (i < storedParts.Count())
                     {
                         buildPart.ReuseFromInventory = true;
-                        buildPart.ID = inventoryParts[i].ID;
-                        part = inventoryParts[i].ToPart();
+                        buildPart.ID = storedParts[i].ID;
                     }
                     else
                     {
@@ -169,7 +181,7 @@ namespace TimeToBuild.Facilities
                         buildPart.WetCost += resourceCost;
                     }
 
-                    buildPart.NumBuilds = ScrapYardUseTracker ? ScrapYard.ScrapYard.Instance.PartTracker.GetBuildsForPart(part, ScrapYard.PartTracker.TrackType.NEW) : 0;
+                    buildPart.NumBuilds = TimeToBuildManager.Instance.Profile.UsePartTracker ? TimeToBuildManager.Instance.Scenario.PartTracker.GetPartDatumValue(part, VariableNumBuilds) : 0;
 
                     buildParts.Add(buildPart);
                 }
@@ -263,6 +275,15 @@ namespace TimeToBuild.Facilities
             LaunchVessel();
         }
 
+        private ShipConstruct GetCurrentShipConstruct()
+        {
+            if (HighLogic.LoadedSceneIsEditor) return EditorLogic.fetch.ship;
+
+            if (!(VesselToLaunch is null)) return VesselToLaunch.ShipConstruct;
+
+            return null;
+        }
+
         private bool TryStartBuild(List<WorkChunk> workChunks, bool actuallyAddIt)
         {
             if (!HighLogic.LoadedSceneIsEditor) return false;
@@ -297,6 +318,8 @@ namespace TimeToBuild.Facilities
 
             if (Facility == SpaceCenterFacility.VehicleAssemblyBuilding || Facility == SpaceCenterFacility.SpaceplaneHangar)
             {
+                UpdatePartTrackerOnBuildComplete();
+
                 EditorLogic.fetch.launchVessel();
             }
         }

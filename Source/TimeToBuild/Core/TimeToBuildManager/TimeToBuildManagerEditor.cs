@@ -14,13 +14,13 @@ namespace TimeToBuild.Core
 
             base.OnSave(node);
 
-            if (!ScrapYardUseInventory) return;
-
-            var buildParts = BuildFacility.GatherBuildParts(EditorLogic.fetch.ship.parts);
-            foreach (var buildPart in buildParts)
-            {
-                if (buildPart.ReuseFromInventory) ScrapYard.ScrapYard.Instance.TheInventory.RemovePart(buildPart.ID);
-            }
+            //if (!UsePartStore) return;
+            //
+            //var buildParts = BuildFacility.GatherBuildParts(EditorLogic.fetch.ship.parts);
+            //foreach (var buildPart in buildParts)
+            //{
+            //    if (buildPart.ReuseFromInventory) Instance.Scenario.PartStore.RemovePart(buildPart.ID);
+            //}
         }
 
         protected new void Start()
