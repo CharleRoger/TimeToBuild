@@ -57,7 +57,7 @@ Each `BuildTime` and `ResearchTime` node must define one `TimeFormula` node whic
     - Facility levels: `FacilityLevel` (current assembly/launch facility), `AdministrationLevel`, `AstronautComplexLevel`, `LaunchpadLevel`, `MissionControlLevel`, `ResearchAndDevelopmentLevel`, `RunwayLevel`, `SpaceplaneHangarLevel`, `TrackingStationLevel`, `VehicleAssemblyBuildingLevel`.
     - Part properties used in `BuildTime` nodes for individual parts or whole vessels: `DryCost`, `DryMass`, `WetMass`, `WetCost`, `NumParts`.
       - Note that even if a part is reused, it may activate a `BuildTime` with `PerNewPart = true, PerReusedPart = false` if the `DryMass` or `DryCost` of the part at the time of build are greater than they were upon recovery. 
-    - Part properties used in `BuildTime` nodes only for individual parts:  `NumBuilds`, `NumFlights`.
+    - Part properties used in `BuildTime` nodes only for individual parts:  `NumPartBuilds`, `NumPartFlights`.
     - Tech tree node properties used in `ResearchTime` nodes: `Cost`.
 
 A `DryResources` node can define any number of `ResourceName` fields to specify resources which contribute to the `DryMass` of a vessel or part in the time formulae described above.

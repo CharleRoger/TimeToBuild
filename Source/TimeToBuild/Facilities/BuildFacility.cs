@@ -68,7 +68,7 @@ namespace TimeToBuild.Facilities
             {
                 foreach (var part in shipConstruct.Parts)
                 {
-                    TimeToBuildManager.Instance.Scenario.PartTracker.AddPartDatumInt(part, VariableNumBuilds, 1);
+                    TimeToBuildManager.Instance.Scenario.PartTracker.AddPartDatumInt(part, VariableNumPartBuilds, 1);
                 }
             }
         }
@@ -82,7 +82,7 @@ namespace TimeToBuild.Facilities
             {
                 foreach (var part in shipConstruct.Parts)
                 {
-                    TimeToBuildManager.Instance.Scenario.PartTracker.AddPartDatumInt(part, VariableNumFlights, 1);
+                    TimeToBuildManager.Instance.Scenario.PartTracker.AddPartDatumInt(part, VariableNumPartFlights, 1);
                 }
             }
         }
@@ -213,8 +213,8 @@ namespace TimeToBuild.Facilities
                         // If the reused part has a greater mass or cost, add an extra build part to account for the difference.
                         var extraBuildPart = new WorkItemVessel.BuildPart();
                         extraBuildPart.ReuseFromInventory = false;
-                        extraBuildPart.NumBuilds = buildPart.NumBuilds;
-                        extraBuildPart.NumFlights = buildPart.NumFlights;
+                        extraBuildPart.NumPartBuilds = buildPart.NumPartBuilds;
+                        extraBuildPart.NumPartFlights = buildPart.NumPartFlights;
 
                         var extraDryMass = partDatum.GetDouble(VariableDryMass) - buildPart.DryMass;
                         var extraDryCost = partDatum.GetDouble(VariableDryCost) - buildPart.DryCost;
@@ -231,8 +231,8 @@ namespace TimeToBuild.Facilities
                         buildPart.ID = TimeToBuildManager.Instance.Scenario.PartTracker.GetPartID(partDictionary[partName][i]);
                     }
 
-                    buildPart.NumBuilds = TimeToBuildManager.Instance.Profile.UsePartTracker ? TimeToBuildManager.Instance.Scenario.PartTracker.GetPartDatumInt(part, VariableNumBuilds) : 0;
-                    buildPart.NumFlights = TimeToBuildManager.Instance.Profile.UsePartTracker ? TimeToBuildManager.Instance.Scenario.PartTracker.GetPartDatumInt(part, VariableNumFlights) : 0;
+                    buildPart.NumPartBuilds = TimeToBuildManager.Instance.Profile.UsePartTracker ? TimeToBuildManager.Instance.Scenario.PartTracker.GetPartDatumInt(part, VariableNumPartBuilds) : 0;
+                    buildPart.NumPartFlights = TimeToBuildManager.Instance.Profile.UsePartTracker ? TimeToBuildManager.Instance.Scenario.PartTracker.GetPartDatumInt(part, VariableNumPartFlights) : 0;
 
                     buildParts.Add(buildPart);
                 }
