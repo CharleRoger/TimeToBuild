@@ -9,7 +9,7 @@ namespace TimeToBuild.PartData
         {
             var keySet = new PartDatum.Definition();
             keySet.NodeName = "TrackedPart";
-            keySet.IntKeys = new List<string> { VariableNumPartBuilds, VariableNumPartFlights, VariableNumVesselBuilds, VariableNumVesselFlights };
+            keySet.IntKeys = new List<string> { VariableNumPartBuilds, VariableNumPartReuses, VariableNumPartFlights, VariableNumVesselBuilds, VariableNumVesselReuses, VariableNumVesselFlights };
             keySet.DoubleKeys = new List<string> { };
             keySet.StringKeys = new List<string> { };
             return keySet;
@@ -26,7 +26,11 @@ namespace TimeToBuild.PartData
             parameters.Ints = new Dictionary<string, int>
             {
                 { VariableNumPartBuilds, 0 },
-                { VariableNumPartFlights, 0 }
+                { VariableNumPartReuses, 0 },
+                { VariableNumPartFlights, 0 },
+                { VariableNumVesselBuilds, 0 },
+                { VariableNumVesselReuses, 0 },
+                { VariableNumVesselFlights, 0 }
             };
             parameters.Doubles = new Dictionary<string, double> { };
             parameters.Strings = new Dictionary<string, string> { };
