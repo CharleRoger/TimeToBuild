@@ -55,9 +55,10 @@ Each `BuildTime` and `ResearchTime` node must define one `TimeFormula` node whic
   - The following variables are currently recognised:
     - Time units: `year`, `day` (of the home planet), `hour`, `minute`, `second`.
     - Facility levels: `FacilityLevel` (current assembly/launch facility), `AdministrationLevel`, `AstronautComplexLevel`, `LaunchpadLevel`, `MissionControlLevel`, `ResearchAndDevelopmentLevel`, `RunwayLevel`, `SpaceplaneHangarLevel`, `TrackingStationLevel`, `VehicleAssemblyBuildingLevel`.
-    - Whole-vessel properties (`BuildTime` only): `DryCost`, `DryMass`, `WetMass`, `WetCost`, `NumParts`.
-    - Individual part properties (`BuildTime` only): `NumBuilds` (tracked by ScrapYard), `DryCost`, `DryMass`, `WetMass`, `WetCost`.
-	- Tech tree node properties (`ResearchTime` only): `Cost`.
+    - Part properties used in `BuildTime` nodes for individual parts or whole vessels: `DryCost`, `DryMass`, `WetMass`, `WetCost`, `NumParts`.
+      - Note that even if a part is reused, it may activate a `BuildTime` with `PerNewPart = true, PerReusedPart = false` if the `DryMass` or `DryCost` of the part at the time of build are greater than they were upon recovery. 
+    - Part properties used in `BuildTime` nodes only for individual parts:  `NumBuilds`, `NumFlights`.
+    - Tech tree node properties used in `ResearchTime` nodes: `Cost`.
 
 A `DryResources` node can define any number of `ResourceName` fields to specify resources which contribute to the `DryMass` of a vessel or part in the time formulae described above.
 
@@ -75,7 +76,7 @@ Vessels built in the background are added to storage upon completion rather than
 The launchpad and runway now display stored vessels rather than all vessel designs.
 - Vessels under construction are listed but cannot be launched yet.
 - A completed vessel in storage can be rolled out and launched as normal with selected crew where applicable.
-- A completed vessel can be moved back to assembly where it is converted into ScrapYard inventory parts.
+- A completed vessel can be moved back to assembly where it is dismantled and converted into stored parts.
 
 #### Recovery and reuse
 

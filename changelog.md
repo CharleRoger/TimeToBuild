@@ -1,5 +1,5 @@
 # 0.4.0
-- Removed ScrapYard as a dependency and replaced its functionality with a native part tracker.
+- Removed ScrapYard as a dependency and replaced its functionality with a native part tracker and part store.
 - Added `NumFlights` counter to part tracker.
 - Changed formula variable formatting from snake_case to PascalCase. Note that time constants remain lower case (`year`, `day`, `hour`, `minute`, `second`).
 # 0.3.1

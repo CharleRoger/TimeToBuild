@@ -42,6 +42,7 @@ namespace TimeToBuild.Core
             StartCoroutine(InitialiseCalendar_Coroutine());
 
             GameEvents.onGameStateSave.Add(OnSave);
+            GameEvents.onVesselRecovered.Add(OnVesselRecovered);
         }
 
         protected void Update()
@@ -59,6 +60,11 @@ namespace TimeToBuild.Core
         protected void OnDestroy()
         {
             GameEvents.onGameStateSave.Remove(OnSave);
+        }
+
+        public void OnVesselRecovered(ProtoVessel protoVessel, bool quick)
+        {
+            if (Profile.UsePartStore) Scenario.PartStore.AddAllPartsFromProtoVessel(protoVessel);
         }
 
         public Dictionary<WorkTime.WorkTimeIdentifier, double> GetWorkRates()

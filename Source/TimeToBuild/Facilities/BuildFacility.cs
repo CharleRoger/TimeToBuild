@@ -44,6 +44,21 @@ namespace TimeToBuild.Facilities
             UpdatePartDataOnBuildComplete();
         }
 
+        private void UpdatePartDataOnBuildStart()
+        {
+            var shipConstruct = GetCurrentShipConstruct();
+            if (shipConstruct is null) return;
+
+            if (TimeToBuildManager.Instance.Profile.UsePartStore)
+            {
+                var buildParts = GatherBuildParts(shipConstruct.parts);
+                foreach (var buildPart in buildParts)
+                {
+                    if (buildPart.ReuseFromInventory) TimeToBuildManager.Instance.Scenario.PartStore.RemovePart(buildPart.ID);
+                }
+            }
+        }
+
         private void UpdatePartDataOnBuildComplete()
         {
             var shipConstruct = GetCurrentShipConstruct();
@@ -160,6 +175,7 @@ namespace TimeToBuild.Facilities
             foreach (var partName in partDictionary.Keys)
             {
                 var storedParts = new List<PartDatum>();
+                if (TimeToBuildManager.Instance.Profile.UsePartStore) storedParts = TimeToBuildManager.Instance.Scenario.PartStore.FindPartsByName(partName);
 
                 for (int i = 0; i < partDictionary[partName].Count(); i++)
                 {
@@ -167,21 +183,11 @@ namespace TimeToBuild.Facilities
 
                     var buildPart = new WorkItemVessel.BuildPart();
 
-                    if (i < storedParts.Count())
-                    {
-                        buildPart.ReuseFromInventory = true;
-                        buildPart.ID = storedParts[i].ID;
-                    }
-                    else
-                    {
-                        buildPart.ReuseFromInventory = false;
-                        buildPart.ID = (uint)partDictionary[partName][i].GetInstanceID();
-                    }
-
                     buildPart.DryMass = part.mass;
                     buildPart.WetMass = part.mass;
                     buildPart.DryCost = part.partInfo.cost;
                     buildPart.WetCost = part.partInfo.cost;
+
                     foreach (var resource in part.Resources)
                     {
                         var resourceDefinition = PartResourceLibrary.Instance.GetDefinition(resource.resourceName);
@@ -196,6 +202,33 @@ namespace TimeToBuild.Facilities
 
                         buildPart.WetMass += resourceMass;
                         buildPart.WetCost += resourceCost;
+                    }
+
+                    buildPart.ReuseFromInventory = i < storedParts.Count();
+                    if (buildPart.ReuseFromInventory)
+                    {
+                        var partDatum = storedParts[i];
+                        buildPart.ID = partDatum.ID;
+
+                        // If the reused part has a greater mass or cost, add an extra build part to account for the difference.
+                        var extraBuildPart = new WorkItemVessel.BuildPart();
+                        extraBuildPart.ReuseFromInventory = false;
+                        extraBuildPart.NumBuilds = buildPart.NumBuilds;
+                        extraBuildPart.NumFlights = buildPart.NumFlights;
+
+                        var extraDryMass = partDatum.GetDouble(VariableDryMass) - buildPart.DryMass;
+                        var extraDryCost = partDatum.GetDouble(VariableDryCost) - buildPart.DryCost;
+
+                        if (extraDryMass > 0 || extraDryCost > 0)
+                        {
+                            extraBuildPart.DryMass = extraDryMass > 0 ? extraDryMass : 0;
+                            extraBuildPart.DryCost = extraDryCost > 0 ? extraDryCost : 0;
+                            buildParts.Add(extraBuildPart);
+                        }
+                    }
+                    else
+                    {
+                        buildPart.ID = TimeToBuildManager.Instance.Scenario.PartTracker.GetPartID(partDictionary[partName][i]);
                     }
 
                     buildPart.NumBuilds = TimeToBuildManager.Instance.Profile.UsePartTracker ? TimeToBuildManager.Instance.Scenario.PartTracker.GetPartDatumInt(part, VariableNumBuilds) : 0;
@@ -323,6 +356,8 @@ namespace TimeToBuild.Facilities
 
             if (TryStartBuild(workChunks, true))
             {
+                UpdatePartDataOnBuildStart();
+
                 var alarm = new AlarmTypeRaw();
                 alarm.ut = LaunchScheduler.LaunchTimeEarliest;
                 alarm.title = EditorLogic.fetch.ship.shipName + " " + LocalizerCache.BuildCompleteTitle;

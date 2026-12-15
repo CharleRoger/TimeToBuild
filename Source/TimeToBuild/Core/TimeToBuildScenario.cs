@@ -11,6 +11,7 @@ namespace TimeToBuild.Core
         public BuildFacility BuildFacilitySPH { get; private set; }
         public ResearchFacility ResearchFacility { get; private set; }
         public PartTracker PartTracker { get; private set; }
+        public PartStore PartStore { get; private set; }
 
         public override void OnLoad(ConfigNode node)
         {
@@ -32,6 +33,9 @@ namespace TimeToBuild.Core
 
             PartTracker = new PartTracker();
             if (node.HasNode("PartTracker")) PartTracker.Load(node.GetNode("PartTracker"));
+
+            PartStore = new PartStore();
+            if (node.HasNode("PartStore")) PartStore.Load(node.GetNode("PartStore"));
         }
 
         public override void OnSave(ConfigNode node)
@@ -44,6 +48,7 @@ namespace TimeToBuild.Core
             if (!(BuildFacilitySPH is null)) node.AddNode("BuildFacilitySPH", BuildFacilitySPH.Save());
             if (!(ResearchFacility is null)) node.AddNode("ResearchFacility", ResearchFacility.Save());
             if (!(PartTracker is null)) node.AddNode("PartTracker", PartTracker.Save());
+            if (!(PartStore is null)) node.AddNode("PartStore", PartStore.Save());
         }
     }
 }

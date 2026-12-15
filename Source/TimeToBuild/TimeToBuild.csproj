@@ -37,6 +37,7 @@
     <Compile Include="Facilities\WorkFacility.cs" />
     <Compile Include="PartData\PartDatum.cs" />
     <Compile Include="PartData\PartDataContainer.cs" />
+    <Compile Include="PartData\PartStore.cs" />
     <Compile Include="PartData\PartTracker.cs" />
     <Compile Include="Utils\SceneTracker.cs" />
     <Compile Include="Work\WorkChunk.cs" />

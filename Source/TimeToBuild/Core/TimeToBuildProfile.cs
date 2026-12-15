@@ -11,6 +11,7 @@ namespace TimeToBuild.Core
         public string Title { get; private set; } = "";
         public string Description { get; private set; } = "";
         public bool UsePartTracker { get; private set; } = true;
+        public bool UsePartStore { get; private set; } = true;
         public double MorningTime { get; private set; } = 0;
         public double AlarmWarningBufferTime { get; private set; } = 0;
         public List<string> DryResources { get; private set; } = new List<string>();
@@ -22,6 +23,7 @@ namespace TimeToBuild.Core
             if (node.HasValue("name")) Name = node.GetValue("name");
             if (node.HasValue("title")) Title = node.GetValue("title");
             if (node.HasValue("description")) Description = node.GetValue("description");
+            if (node.HasValue("UsePartTracker")) UsePartTracker = bool.Parse(node.GetValue("UsePartTracker"));
             if (node.HasValue("UsePartTracker")) UsePartTracker = bool.Parse(node.GetValue("UsePartTracker"));
             if (node.HasValue("MorningTime")) MorningTime = double.Parse(node.GetValue("MorningTime"));
             if (node.HasValue("AlarmWarningBufferTime")) MorningTime = double.Parse(node.GetValue("AlarmWarningBufferTime"));
