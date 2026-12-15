@@ -79,7 +79,7 @@ namespace TimeToBuild.Facilities
                 workChunk.Overhead = 0;
 
                 var facilityVariables = GetFacilityVariables();
-                facilityVariables["facility_level"] = GetFacilityLevel(buildTime.Identifier.Facility);
+                facilityVariables[VariableFacilityLevel] = GetFacilityLevel(buildTime.Identifier.Facility);
 
                 if (buildTime.PerNewPart)
                 {

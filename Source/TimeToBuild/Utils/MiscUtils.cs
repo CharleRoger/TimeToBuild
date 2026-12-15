@@ -8,12 +8,14 @@ namespace TimeToBuild.Utils
 {
     public static class MiscUtils
     {
-        public static readonly string VariableDryMass = "dry_mass";
-        public static readonly string VariableWetMass = "wet_mass";
-        public static readonly string VariableDryCost = "dry_cost";
-        public static readonly string VariableWetCost = "wet_cost";
-        public static readonly string VariableNumBuilds = "num_builds";
-        public static readonly string VariableNumParts = "num_parts";
+        public static readonly string VariableDryMass = "DryMass";
+        public static readonly string VariableWetMass = "WetMass";
+        public static readonly string VariableDryCost = "DryCost";
+        public static readonly string VariableWetCost = "WetCost";
+        public static readonly string VariableResearchCost = "Cost";
+        public static readonly string VariableNumBuilds = "NumBuilds";
+        public static readonly string VariableNumParts = "NumParts";
+        public static readonly string VariableFacilityLevel = "FacilityLevel";
 
         public static bool ScrapYardUseTracker => !(ScrapYard.ScrapYard.Instance is null) && ScrapYard.ScrapYard.Instance.Settings.CurrentSaveSettings.UseTracker;
         public static bool ScrapYardUseInventory => !(ScrapYard.ScrapYard.Instance is null) && ScrapYard.ScrapYard.Instance.Settings.CurrentSaveSettings.UseInventory;
@@ -29,15 +31,15 @@ namespace TimeToBuild.Utils
         {
             var variables = new Dictionary<string, double>();
 
-            variables["Administration_level"] = GetFacilityLevel(SpaceCenterFacility.Administration);
-            variables["AstronautComplex_level"] = GetFacilityLevel(SpaceCenterFacility.AstronautComplex);
-            variables["Launchpad_level"] = GetFacilityLevel(SpaceCenterFacility.LaunchPad);
-            variables["MissionControl_level"] = GetFacilityLevel(SpaceCenterFacility.MissionControl);
-            variables["ResearchAndDevelopment_level"] = GetFacilityLevel(SpaceCenterFacility.ResearchAndDevelopment);
-            variables["Runway_level"] = GetFacilityLevel(SpaceCenterFacility.Runway);
-            variables["TrackingStation_level"] = GetFacilityLevel(SpaceCenterFacility.TrackingStation);
-            variables["SpaceplaneHangar_level"] = GetFacilityLevel(SpaceCenterFacility.SpaceplaneHangar);
-            variables["VehicleAssemblyBuilding_level"] = GetFacilityLevel(SpaceCenterFacility.VehicleAssemblyBuilding);
+            variables["AdministrationLevel"] = GetFacilityLevel(SpaceCenterFacility.Administration);
+            variables["AstronautComplexLevel"] = GetFacilityLevel(SpaceCenterFacility.AstronautComplex);
+            variables["LaunchpadLevel"] = GetFacilityLevel(SpaceCenterFacility.LaunchPad);
+            variables["MissionControlLevel"] = GetFacilityLevel(SpaceCenterFacility.MissionControl);
+            variables["ResearchAndDevelopmentLevel"] = GetFacilityLevel(SpaceCenterFacility.ResearchAndDevelopment);
+            variables["RunwayLevel"] = GetFacilityLevel(SpaceCenterFacility.Runway);
+            variables["TrackingStationLevel"] = GetFacilityLevel(SpaceCenterFacility.TrackingStation);
+            variables["SpaceplaneHangarLevel"] = GetFacilityLevel(SpaceCenterFacility.SpaceplaneHangar);
+            variables["VehicleAssemblyBuildingLevel"] = GetFacilityLevel(SpaceCenterFacility.VehicleAssemblyBuilding);
 
             return variables;
         }

@@ -73,7 +73,7 @@ namespace TimeToBuild.Core
                 var facility = buildTime.Key.Facility;
 
                 var facilityVariable = new Dictionary<string, double>();
-                facilityVariable["facility_level"] = GetFacilityLevel(buildTime.Key.Facility);
+                facilityVariable[VariableFacilityLevel] = GetFacilityLevel(buildTime.Key.Facility);
                 workRates[buildTime.Key] = FormulaParser.ParseAndComputeFormula(buildTime.Value.TimeFormula.Rate, timeUnitVariables, facilityVariables, facilityVariable);
             }
 
@@ -84,7 +84,7 @@ namespace TimeToBuild.Core
                 var facility = researchTime.Key.Facility;
 
                 var facilityVariable = new Dictionary<string, double>();
-                facilityVariable["facility_level"] = GetFacilityLevel(researchTime.Key.Facility);
+                facilityVariable[VariableFacilityLevel] = GetFacilityLevel(researchTime.Key.Facility);
                 workRates[researchTime.Key] = FormulaParser.ParseAndComputeFormula(researchTime.Value.TimeFormula.Rate, timeUnitVariables, facilityVariables, facilityVariable);
             }
 

@@ -65,14 +65,14 @@ namespace TimeToBuild.Facilities
             if (UsingFacilities.Count == 0) return workChunks;
 
             var constants = TimeToBuildManager.Instance.Calendar.GetTimeUnitVariables();
-            constants["cost"] = TechNodeToResearch.scienceCost;
+            constants[VariableResearchCost] = TechNodeToResearch.scienceCost;
 
             foreach (var researchTime in TimeToBuildManager.Instance.Profile.ResearchTimes.Values)
             {
                 if (!UsingFacilities.Contains(researchTime.Identifier.Facility)) continue;
 
                 var facilityVariables = GetFacilityVariables();
-                facilityVariables["facility_level"] = GetFacilityLevel(researchTime.Identifier.Facility);
+                facilityVariables[VariableFacilityLevel] = GetFacilityLevel(researchTime.Identifier.Facility);
 
                 var workChunk = new WorkChunk(researchTime.Identifier);
                 workChunk.Work = FormulaParser.ParseAndComputeFormula(researchTime.TimeFormula.Work, constants, facilityVariables);

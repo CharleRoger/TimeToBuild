@@ -54,12 +54,12 @@ Each `BuildTime` and `ResearchTime` node must define one `TimeFormula` node whic
   - Supports all the basic mathematical operations `+ - * / ^ ( )`.
   - The following variables are currently recognised:
     - Time units: `year`, `day` (of the home planet), `hour`, `minute`, `second`.
-    - Facility levels: `facility_level` (current assembly/launch facility), `Administration_level`, `AstronautComplex_level`, `Launchpad_level`, `MissionControl_level`, `ResearchAndDevelopment_level`, `Runway_level`, `SpaceplaneHangar_level`, `TrackingStation_level`, `VehicleAssemblyBuilding_level`.
-    - Whole-vessel properties (`BuildTime` only): `dry_cost`, `dry_mass`, `wet_mass`, `wet_cost`, `num_parts`.
-    - Individual part properties (`BuildTime` only): `num_builds` (tracked by ScrapYard), `dry_cost`, `dry_mass`, `wet_mass`, `wet_cost`.
-	- Tech tree node properties (`ResearchTime` only): `cost`.
+    - Facility levels: `FacilityLevel` (current assembly/launch facility), `AdministrationLevel`, `AstronautComplexLevel`, `LaunchpadLevel`, `MissionControlLevel`, `ResearchAndDevelopmentLevel`, `RunwayLevel`, `SpaceplaneHangarLevel`, `TrackingStationLevel`, `VehicleAssemblyBuildingLevel`.
+    - Whole-vessel properties (`BuildTime` only): `DryCost`, `DryMass`, `WetMass`, `WetCost`, `NumParts`.
+    - Individual part properties (`BuildTime` only): `NumBuilds` (tracked by ScrapYard), `DryCost`, `DryMass`, `WetMass`, `WetCost`.
+	- Tech tree node properties (`ResearchTime` only): `Cost`.
 
-A `DryResources` node can define any number of `ResourceName` fields to specify resources which contribute to the `dry_mass` of a vessel or part in the time formulae described above.
+A `DryResources` node can define any number of `ResourceName` fields to specify resources which contribute to the `DryMass` of a vessel or part in the time formulae described above.
 
 ### Planned features
 

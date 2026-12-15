@@ -1,3 +1,5 @@
+# 0.4.0
+- Changed formula variable formatting from snake_case to PascalCase. Note that time constants remain lower case (`year`, `day`, `hour`, `minute`, `second`).
 # 0.3.1
 - Changed Development time for vessels to base its rate calculation on the level of the R&D facility rather than the VAB or SPH.
 - Added the ability to configure "dry resources" which contribute to the `dry_mass` of a vehicle in time formulae.
