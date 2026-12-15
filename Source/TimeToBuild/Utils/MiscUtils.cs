@@ -51,6 +51,7 @@ namespace TimeToBuild.Utils
             variables[VariableDryCost] = buildPart.DryCost;
             variables[VariableWetCost] = buildPart.WetCost;
             variables[VariableNumBuilds] = buildPart.NumBuilds;
+            variables[VariableNumFlights] = buildPart.NumFlights;
 
             return variables;
         }
