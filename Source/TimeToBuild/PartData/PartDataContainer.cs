@@ -4,16 +4,21 @@ namespace TimeToBuild.PartData
 {
     public abstract class PartDataContainer
     {
+        public PartDatum.Definition KeySet { get; private set; }
         public Dictionary<uint, PartDatum> PartData { get; private set; } = new Dictionary<uint, PartDatum>();
 
-        public abstract string GetPartDatumNodeName();
-        public abstract List<string> GetPartDatumParameterKeys();
+        protected abstract PartDatum.Definition GetPartDatumDefinition();
+
+        public PartDataContainer()
+        {
+            KeySet = GetPartDatumDefinition();
+        }
 
         public void Load(ConfigNode node)
         {
-            foreach (var partDatumNode in node.GetNodes(GetPartDatumNodeName()))
+            foreach (var partDatumNode in node.GetNodes(KeySet.NodeName))
             {
-                var partDatum = new PartDatum(partDatumNode, GetPartDatumParameterKeys());
+                var partDatum = new PartDatum(partDatumNode, KeySet);
                 PartData[partDatum.ID] = partDatum;
             }
         }
@@ -22,46 +27,86 @@ namespace TimeToBuild.PartData
         {
             var node = new ConfigNode();
 
-            foreach (var partDatum in PartData) node.AddNode(GetPartDatumNodeName(), partDatum.Value.Save());
+            foreach (var partDatum in PartData) node.AddNode(KeySet.NodeName, partDatum.Value.Save());
 
             return node;
         }
 
-        public void RegisterPart(Part part)
+        public abstract PartDatum.ParameterStruct GetPartDatumParameters(Part part);
+
+        public abstract uint GetPartID(Part part);
+
+        public void AddPart(Part part)
         {
             var id = GetPartID(part);
-            if (!PartData.ContainsKey(id)) AddPart(new PartDatum(part.name, id));
+            var partDatum = new PartDatum(part.name, id, GetPartDatumParameters(part));
+            PartData[id] = partDatum;
         }
 
-        protected void AddPart(PartDatum partDatum)
+        private uint AddPartIfNotAlreadyAdded(Part part)
         {
-            PartData[partDatum.ID] = partDatum;
+            var id = GetPartID(part);
+            if (!PartData.ContainsKey(id)) AddPart(part);
+            return id;
         }
 
-        protected void RemovePart(uint id)
+        public void RemovePart(uint id)
         {
             PartData.Remove(id);
         }
 
-        protected abstract uint GetPartID(Part part);
-
-        public int GetPartDatumValue(Part part, string parameterKey)
+        public int GetPartDatumInt(Part part, string key)
         {
             var id = GetPartID(part);
-            if (PartData.ContainsKey(id)) return PartData[id].GetParameterValue(parameterKey);
+            if (PartData.ContainsKey(id)) return PartData[id].GetInt(key);
             return 0;
         }
 
-        public void SetPartDatumValue(Part part, string parameterKey, int parameterValue)
+        public void SetPartDatumInt(Part part, string key, int value)
         {
-            var id = GetPartID(part);
-            if (!PartData.ContainsKey(id)) PartData[id] = new PartDatum(part.name, id);
-            PartData[id].SetParameterValue(parameterKey, parameterValue);
+            var id = AddPartIfNotAlreadyAdded(part);
+            PartData[id].SetInt(key, value);
         }
 
-        public void AddPartDatumValue(Part part, string parameterKey, int parameterValue)
+        public void AddPartDatumInt(Part part, string key, int value)
         {
-            SetPartDatumValue(part, parameterKey, GetPartDatumValue(part, parameterKey) + parameterValue);
+            SetPartDatumInt(part, key, GetPartDatumInt(part, key) + value);
+        }
+
+        public double GetPartDatumDouble(Part part, string key)
+        {
+            var id = GetPartID(part);
+            if (PartData.ContainsKey(id)) return PartData[id].GetDouble(key);
+            return 0;
+        }
+
+        public void SetPartDatumDouble(Part part, string key, double value)
+        {
+            var id = AddPartIfNotAlreadyAdded(part);
+            PartData[id].SetDouble(key, value);
+        }
+
+        public string GetPartDatumString(Part part, string key)
+        {
+            var id = GetPartID(part);
+            if (PartData.ContainsKey(id)) return PartData[id].GetString(key);
+            return "";
+        }
+
+        public void SetPartDatumString(Part part, string key, string value)
+        {
+            var id = AddPartIfNotAlreadyAdded(part);
+            PartData[id].SetString(key, value);
+        }
+
+        public List<PartDatum> FindPartsByName(string name)
+        {
+            var parts = new List<PartDatum>();
+            foreach (var partDatum in PartData.Values)
+            {
+                if (partDatum.Name == name) parts.Add(partDatum);
+            }
+            return parts;
         }
     }
 }

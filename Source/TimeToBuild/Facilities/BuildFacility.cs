@@ -41,28 +41,34 @@ namespace TimeToBuild.Facilities
 
             VesselToLaunch = vessel;
 
-            UpdatePartTrackerOnBuildComplete();
+            UpdatePartDataOnBuildComplete();
         }
 
-        private void UpdatePartTrackerOnBuildComplete()
+        private void UpdatePartDataOnBuildComplete()
         {
             var shipConstruct = GetCurrentShipConstruct();
             if (shipConstruct is null) return;
 
-            foreach (var part in shipConstruct.Parts)
+            if (TimeToBuildManager.Instance.Profile.UsePartTracker)
             {
-                TimeToBuildManager.Instance.Scenario.PartTracker.AddPartDatumValue(part, VariableNumBuilds, 1);
+                foreach (var part in shipConstruct.Parts)
+                {
+                    TimeToBuildManager.Instance.Scenario.PartTracker.AddPartDatumInt(part, VariableNumBuilds, 1);
+                }
             }
         }
 
-        private void UpdatePartTrackerOnLaunch()
+        private void UpdatePartDataOnLaunch()
         {
             var shipConstruct = GetCurrentShipConstruct();
             if (shipConstruct is null) return;
 
-            foreach (var part in shipConstruct.Parts)
+            if (TimeToBuildManager.Instance.Profile.UsePartTracker)
             {
-                TimeToBuildManager.Instance.Scenario.PartTracker.AddPartDatumValue(part, VariableNumFlights, 1);
+                foreach (var part in shipConstruct.Parts)
+                {
+                    TimeToBuildManager.Instance.Scenario.PartTracker.AddPartDatumInt(part, VariableNumFlights, 1);
+                }
             }
         }
 
@@ -192,8 +198,8 @@ namespace TimeToBuild.Facilities
                         buildPart.WetCost += resourceCost;
                     }
 
-                    buildPart.NumBuilds = TimeToBuildManager.Instance.Profile.UsePartTracker ? TimeToBuildManager.Instance.Scenario.PartTracker.GetPartDatumValue(part, VariableNumBuilds) : 0;
-                    buildPart.NumFlights = TimeToBuildManager.Instance.Profile.UsePartTracker ? TimeToBuildManager.Instance.Scenario.PartTracker.GetPartDatumValue(part, VariableNumFlights) : 0;
+                    buildPart.NumBuilds = TimeToBuildManager.Instance.Profile.UsePartTracker ? TimeToBuildManager.Instance.Scenario.PartTracker.GetPartDatumInt(part, VariableNumBuilds) : 0;
+                    buildPart.NumFlights = TimeToBuildManager.Instance.Profile.UsePartTracker ? TimeToBuildManager.Instance.Scenario.PartTracker.GetPartDatumInt(part, VariableNumFlights) : 0;
 
                     buildParts.Add(buildPart);
                 }
@@ -268,7 +274,7 @@ namespace TimeToBuild.Facilities
             var tempFile = KSPUtil.ApplicationRootPath + "saves/" + HighLogic.SaveFolder + "/Ships/temp.craft";
             VesselToLaunch.ShipConstruct.SaveShip().Save(tempFile);
 
-            UpdatePartTrackerOnLaunch();
+            UpdatePartDataOnLaunch();
 
             FlightDriver.StartWithNewLaunch(tempFile, VesselToLaunch.ShipConstruct.missionFlag, VesselToLaunch.LaunchSiteName, new VesselCrewManifest());
 
@@ -332,8 +338,8 @@ namespace TimeToBuild.Facilities
 
             if (Facility == SpaceCenterFacility.VehicleAssemblyBuilding || Facility == SpaceCenterFacility.SpaceplaneHangar)
             {
-                UpdatePartTrackerOnBuildComplete();
-                UpdatePartTrackerOnLaunch();
+                UpdatePartDataOnBuildComplete();
+                UpdatePartDataOnLaunch();
 
                 EditorLogic.fetch.launchVessel();
             }

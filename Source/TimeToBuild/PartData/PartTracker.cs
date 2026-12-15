@@ -1,22 +1,36 @@
 ﻿using System.Collections.Generic;
+using static TimeToBuild.Utils.MiscUtils;
 
 namespace TimeToBuild.PartData
 {
     public class PartTracker : PartDataContainer
     {
-        public override string GetPartDatumNodeName()
+        protected override PartDatum.Definition GetPartDatumDefinition()
         {
-            return "TrackedPart";
+            var keySet = new PartDatum.Definition();
+            keySet.NodeName = "TrackedPart";
+            keySet.IntKeys = new List<string> { VariableNumBuilds, VariableNumFlights };
+            keySet.DoubleKeys = new List<string> { };
+            keySet.StringKeys = new List<string> { };
+            return keySet;
         }
 
-        public override List<string> GetPartDatumParameterKeys()
-        {
-            return new List<string> { "NumBuilds", "NumFlights" };
-        }
-
-        protected override uint GetPartID(Part part)
+        public override uint GetPartID(Part part)
         {
             return (uint)part.name.GetHashCode();
+        }
+
+        public override PartDatum.ParameterStruct GetPartDatumParameters(Part part)
+        {
+            var parameters = new PartDatum.ParameterStruct();
+            parameters.Ints = new Dictionary<string, int>
+            {
+                { VariableNumBuilds, 0 },
+                { VariableNumFlights, 0 }
+            };
+            parameters.Doubles = new Dictionary<string, double> { };
+            parameters.Strings = new Dictionary<string, string> { };
+            return parameters;
         }
     }
 }
