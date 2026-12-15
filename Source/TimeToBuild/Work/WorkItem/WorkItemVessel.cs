@@ -16,6 +16,7 @@ namespace TimeToBuild.Work
             public int NumPartFlights;
             public int NumVesselBuilds;
             public int NumVesselFlights;
+            public Part Part;
         }
 
         [Persistent]
