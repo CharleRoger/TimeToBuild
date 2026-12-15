@@ -1,5 +1,6 @@
 # 0.4.0
 - Removed ScrapYard as a dependency and replaced its functionality with a native part tracker.
+- Added `NumFlights` counter to part tracker.
 - Changed formula variable formatting from snake_case to PascalCase. Note that time constants remain lower case (`year`, `day`, `hour`, `minute`, `second`).
 # 0.3.1
 - Changed Development time for vessels to base its rate calculation on the level of the R&D facility rather than the VAB or SPH.

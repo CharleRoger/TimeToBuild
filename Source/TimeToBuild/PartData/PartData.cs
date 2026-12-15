@@ -123,7 +123,7 @@ namespace TimeToBuild.PartData
 
         public override List<string> GetPartDatumParameterKeys()
         {
-            return new List<string> { "NumBuilds" };
+            return new List<string> { "NumBuilds", "NumFlights" };
         }
 
         protected override uint GetPartID(Part part)

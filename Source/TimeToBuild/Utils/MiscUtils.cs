@@ -14,6 +14,7 @@ namespace TimeToBuild.Utils
         public static readonly string VariableWetCost = "WetCost";
         public static readonly string VariableResearchCost = "Cost";
         public static readonly string VariableNumBuilds = "NumBuilds";
+        public static readonly string VariableNumFlights = "NumFlights";
         public static readonly string VariableNumParts = "NumParts";
         public static readonly string VariableFacilityLevel = "FacilityLevel";
 

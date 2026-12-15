@@ -55,6 +55,17 @@ namespace TimeToBuild.Facilities
             }
         }
 
+        private void UpdatePartTrackerOnLaunch()
+        {
+            var shipConstruct = GetCurrentShipConstruct();
+            if (shipConstruct is null) return;
+
+            foreach (var part in shipConstruct.Parts)
+            {
+                TimeToBuildManager.Instance.Scenario.PartTracker.AddPartDatumValue(part, VariableNumFlights, 1);
+            }
+        }
+
         public override List<WorkChunk> ComputeWorkChunks()
         {
             var workChunks = new List<WorkChunk>();
@@ -182,6 +193,7 @@ namespace TimeToBuild.Facilities
                     }
 
                     buildPart.NumBuilds = TimeToBuildManager.Instance.Profile.UsePartTracker ? TimeToBuildManager.Instance.Scenario.PartTracker.GetPartDatumValue(part, VariableNumBuilds) : 0;
+                    buildPart.NumFlights = TimeToBuildManager.Instance.Profile.UsePartTracker ? TimeToBuildManager.Instance.Scenario.PartTracker.GetPartDatumValue(part, VariableNumFlights) : 0;
 
                     buildParts.Add(buildPart);
                 }
@@ -256,6 +268,8 @@ namespace TimeToBuild.Facilities
             var tempFile = KSPUtil.ApplicationRootPath + "saves/" + HighLogic.SaveFolder + "/Ships/temp.craft";
             VesselToLaunch.ShipConstruct.SaveShip().Save(tempFile);
 
+            UpdatePartTrackerOnLaunch();
+
             FlightDriver.StartWithNewLaunch(tempFile, VesselToLaunch.ShipConstruct.missionFlag, VesselToLaunch.LaunchSiteName, new VesselCrewManifest());
 
             VesselToLaunch = null;
@@ -319,6 +333,7 @@ namespace TimeToBuild.Facilities
             if (Facility == SpaceCenterFacility.VehicleAssemblyBuilding || Facility == SpaceCenterFacility.SpaceplaneHangar)
             {
                 UpdatePartTrackerOnBuildComplete();
+                UpdatePartTrackerOnLaunch();
 
                 EditorLogic.fetch.launchVessel();
             }
