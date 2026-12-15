@@ -46,58 +46,55 @@ namespace TimeToBuild.Facilities
 
         private void UpdatePartDataOnBuildStart()
         {
+            if (!TimeToBuildManager.Instance.Profile.UsePartStore) return;
+
             var shipConstruct = GetCurrentShipConstruct();
             if (shipConstruct is null) return;
 
-            if (TimeToBuildManager.Instance.Profile.UsePartStore)
+            var buildParts = GatherBuildParts(shipConstruct.parts);
+            foreach (var buildPart in buildParts)
             {
-                var buildParts = GatherBuildParts(shipConstruct.parts);
-                foreach (var buildPart in buildParts)
-                {
-                    if (buildPart.ReuseFromInventory) TimeToBuildManager.Instance.Scenario.PartStore.RemovePart(buildPart.ID);
-                }
+                if (buildPart.ReuseFromInventory) TimeToBuildManager.Instance.Scenario.PartStore.RemovePart(buildPart.ID);
             }
         }
 
         private void UpdatePartDataOnBuildComplete()
         {
+            if (!TimeToBuildManager.Instance.Profile.UsePartTracker) return;
+
             var shipConstruct = GetCurrentShipConstruct();
             if (shipConstruct is null) return;
 
-            if (TimeToBuildManager.Instance.Profile.UsePartTracker)
+            var usedPartNames = new List<string>();
+            foreach (var part in shipConstruct.Parts)
             {
-                var usedPartNames = new List<string>();
-                foreach (var part in shipConstruct.Parts)
-                {
-                    TimeToBuildManager.Instance.Scenario.PartTracker.AddPartDatumInt(part, VariableNumPartBuilds, 1);
-                    
-                    if (usedPartNames.Contains(part.name)) continue;
+                TimeToBuildManager.Instance.Scenario.PartTracker.AddPartDatumInt(part, VariableNumPartBuilds, 1);
 
-                    TimeToBuildManager.Instance.Scenario.PartTracker.AddPartDatumInt(part, VariableNumVesselBuilds, 1);
+                if (usedPartNames.Contains(part.name)) continue;
 
-                    usedPartNames.Add(part.name);
-                }
+                TimeToBuildManager.Instance.Scenario.PartTracker.AddPartDatumInt(part, VariableNumVesselBuilds, 1);
+
+                usedPartNames.Add(part.name);
             }
         }
 
         private void UpdatePartDataOnLaunch()
         {
+            if (!TimeToBuildManager.Instance.Profile.UsePartTracker) return;
+
             var shipConstruct = GetCurrentShipConstruct();
             if (shipConstruct is null) return;
 
-            if (TimeToBuildManager.Instance.Profile.UsePartTracker)
+            var usedPartNames = new List<string>();
+            foreach (var part in shipConstruct.Parts)
             {
-                var usedPartNames = new List<string>();
-                foreach (var part in shipConstruct.Parts)
-                {
-                    TimeToBuildManager.Instance.Scenario.PartTracker.AddPartDatumInt(part, VariableNumPartFlights, 1);
+                TimeToBuildManager.Instance.Scenario.PartTracker.AddPartDatumInt(part, VariableNumPartFlights, 1);
 
-                    if (usedPartNames.Contains(part.name)) continue;
+                if (usedPartNames.Contains(part.name)) continue;
 
-                    TimeToBuildManager.Instance.Scenario.PartTracker.AddPartDatumInt(part, VariableNumVesselFlights, 1);
+                TimeToBuildManager.Instance.Scenario.PartTracker.AddPartDatumInt(part, VariableNumVesselFlights, 1);
 
-                    usedPartNames.Add(part.name);
-                }
+                usedPartNames.Add(part.name);
             }
         }
 
