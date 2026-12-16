@@ -54,7 +54,7 @@ namespace TimeToBuild.Core
         {
             // Bit of a hack, but trying to warp any earlier won't work
 
-            if (LaunchScheduler.LaunchScheduled) LaunchScheduler.WarpToLaunchTime();
+            LaunchScheduler.WarpToLaunchIfScheduled();
         }
 
         protected void OnDestroy()

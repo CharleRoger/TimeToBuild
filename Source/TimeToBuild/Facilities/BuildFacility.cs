@@ -41,26 +41,26 @@ namespace TimeToBuild.Facilities
 
             VesselToLaunch = vessel;
 
-            var buildParts = GatherCurrentShipConstructBuildParts();
-            UpdatePartDataOnBuildComplete(buildParts);
+            GatherCurrentShipConstructBuildParts();
+            UpdatePartDataOnBuildComplete();
         }
 
-        private void UpdatePartDataOnBuildStart(List<WorkItemVessel.BuildPart> buildParts)
+        private void UpdatePartDataOnBuildStart()
         {
             if (!TimeToBuildManager.Instance.Profile.UsePartStore) return;
 
-            foreach (var buildPart in buildParts)
+            foreach (var buildPart in PartsToBuild)
             {
                 if (buildPart.ReuseFromInventory) TimeToBuildManager.Instance.Scenario.PartStore.RemovePart(buildPart.ID);
             }
         }
 
-        private void UpdatePartDataOnBuildComplete(List<WorkItemVessel.BuildPart> buildParts)
+        private void UpdatePartDataOnBuildComplete()
         {
             if (!TimeToBuildManager.Instance.Profile.UsePartTracker) return;
 
             var usedPartNames = new List<string>();
-            foreach (var buildPart in buildParts)
+            foreach (var buildPart in PartsToBuild)
             {
                 if (buildPart.ReuseFromInventory)
                     TimeToBuildManager.Instance.Scenario.PartTracker.AddPartDatumInt(buildPart.Part, VariableNumPartReuses, 1);
@@ -78,12 +78,12 @@ namespace TimeToBuild.Facilities
             }
         }
 
-        private void UpdatePartDataOnLaunch(List<WorkItemVessel.BuildPart> buildParts)
+        private void UpdatePartDataOnLaunch()
         {
             if (!TimeToBuildManager.Instance.Profile.UsePartTracker) return;
 
             var usedPartNames = new List<string>();
-            foreach (var buildPart in buildParts)
+            foreach (var buildPart in PartsToBuild)
             {
                 TimeToBuildManager.Instance.Scenario.PartTracker.AddPartDatumInt(buildPart.Part, VariableNumPartFlights, 1);
 
@@ -169,14 +169,19 @@ namespace TimeToBuild.Facilities
             return workChunks;
         }
 
-        private List<WorkItemVessel.BuildPart> GatherCurrentShipConstructBuildParts()
+        private ShipConstruct GetCurrentShipConstruct()
         {
-            var buildParts = new List<WorkItemVessel.BuildPart>();
+            if (!(VesselToLaunch is null)) return VesselToLaunch.ShipConstruct;
+            if (HighLogic.LoadedSceneIsEditor) return EditorLogic.fetch.ship;
+            return null;
+        }
 
-            var shipConstruct = HighLogic.LoadedSceneIsEditor ? EditorLogic.fetch.ship : VesselToLaunch?.ShipConstruct;
+        private void GatherCurrentShipConstructBuildParts()
+        {
+            PartsToBuild = new List<WorkItemVessel.BuildPart>();
 
             var partDictionary = new Dictionary<string, List<Part>>();
-            foreach (var part in shipConstruct?.Parts)
+            foreach (var part in GetCurrentShipConstruct()?.Parts)
             {
                 if (!partDictionary.ContainsKey(part.name)) partDictionary[part.name] = new List<Part>();
                 partDictionary[part.name].Add(part);
@@ -242,7 +247,7 @@ namespace TimeToBuild.Facilities
                         {
                             extraBuildPart.DryMass = extraDryMass > 0 ? extraDryMass : 0;
                             extraBuildPart.DryCost = extraDryCost > 0 ? extraDryCost : 0;
-                            buildParts.Add(extraBuildPart);
+                            PartsToBuild.Add(extraBuildPart);
                         }
                     }
                     else
@@ -250,18 +255,16 @@ namespace TimeToBuild.Facilities
                         buildPart.ID = TimeToBuildManager.Instance.Scenario.PartTracker.GetPartID(partDictionary[partName][i]);
                     }
 
-                    buildParts.Add(buildPart);
+                    PartsToBuild.Add(buildPart);
                 }
             }
-
-            return buildParts;
         }
 
         public override List<WorkChunk.WorkChunkDatum> GetWorkChunkData()
         {
             var workChunkData = new List<WorkChunk.WorkChunkDatum>();
 
-            PartsToBuild = GatherCurrentShipConstructBuildParts();
+            GatherCurrentShipConstructBuildParts();
             var numNewParts = PartsToBuild.Count(buildPart => !buildPart.ReuseFromInventory);
             var numReusedParts = PartsToBuild.Count(buildPart => buildPart.ReuseFromInventory);
 
@@ -310,39 +313,10 @@ namespace TimeToBuild.Facilities
 
             LaunchScheduler.LaunchTimeEarliest = CurrentTime;
 
-            var optionLaunchNow = GetBuildDialogButton(LocalizerCache.LaunchNow, LaunchVesselNow, CurrentTime);
-            var optionWarpToNextMorning = GetBuildDialogButton(LocalizerCache.WarpToNextMorning, LaunchVesselNextMorning, LaunchScheduler.LaunchTimeNextMorning);
-            
+            var optionLaunchNow = GetLaunchVesselButton(false, LaunchScheduler.Schedule.Now);
+            var optionWarpToNextMorning = GetLaunchVesselButton(false, LaunchScheduler.Schedule.NextMorning);
+
             SpawnMultiOptionDialog(LocalizerCache.BuildComplete, vessel.ShipConstruct.shipName + " " + LocalizerCache.ReadyToLaunch, optionLaunchNow, optionWarpToNextMorning);
-        }
-
-        private void LaunchVessel()
-        {
-            if (LaunchScheduler is null || !LaunchScheduler.LaunchScheduled || VesselToLaunch is null) return;
-
-            var tempFile = KSPUtil.ApplicationRootPath + "saves/" + HighLogic.SaveFolder + "/Ships/temp.craft";
-            VesselToLaunch.ShipConstruct.SaveShip().Save(tempFile);
-
-            var buildParts = GatherCurrentShipConstructBuildParts();
-            UpdatePartDataOnLaunch(buildParts);
-
-            FlightDriver.StartWithNewLaunch(tempFile, VesselToLaunch.ShipConstruct.missionFlag, VesselToLaunch.LaunchSiteName, new VesselCrewManifest());
-
-            VesselToLaunch = null;
-        }
-
-        private void LaunchVesselNow()
-        {
-            LaunchScheduler.ScheduleLaunch(CurrentTime, VesselToLaunch.ShipConstruct.shipName);
-
-            LaunchVessel();
-        }
-
-        private void LaunchVesselNextMorning()
-        {
-            LaunchScheduler.ScheduleLaunch(LaunchScheduler.LaunchTimeNextMorning, VesselToLaunch.ShipConstruct.shipName);
-
-            LaunchVessel();
         }
 
         private bool TryStartBuild(List<WorkChunk> workChunks, bool actuallyAddIt)
@@ -359,12 +333,12 @@ namespace TimeToBuild.Facilities
 
         public override void OnStartWork()
         {
-            PartsToBuild = GatherCurrentShipConstructBuildParts();
+            GatherCurrentShipConstructBuildParts();
             var workChunks = ComputeWorkChunks();
 
             if (TryStartBuild(workChunks, true))
             {
-                UpdatePartDataOnBuildStart(PartsToBuild);
+                UpdatePartDataOnBuildStart();
 
                 var alarm = new AlarmTypeRaw();
                 alarm.ut = LaunchScheduler.LaunchTimeEarliest;
@@ -375,44 +349,51 @@ namespace TimeToBuild.Facilities
             }
         }
 
-        private void EditorLaunchVessel()
+        private void LaunchVessel(bool buildAndLaunch, LaunchScheduler.Schedule schedule)
         {
-            if (!HighLogic.LoadedSceneIsEditor) return;
-            if (Facility != SpaceCenterFacility.VehicleAssemblyBuilding && Facility != SpaceCenterFacility.SpaceplaneHangar) return;
+            GatherCurrentShipConstructBuildParts();
 
-            UpdatePartDataOnBuildStart(PartsToBuild);
-            UpdatePartDataOnBuildComplete(PartsToBuild);
-            UpdatePartDataOnLaunch(PartsToBuild);
+            bool goForLaunch = !(VesselToLaunch is null);
+            if (!goForLaunch && buildAndLaunch && HighLogic.LoadedSceneIsEditor)
+            {
+                var workChunks = ComputeWorkChunks();
+                goForLaunch = TryStartBuild(workChunks, false);
+            }
+            if (!goForLaunch) return;
 
-            EditorLogic.fetch.launchVessel();
+            if (buildAndLaunch)
+            {
+                UpdatePartDataOnBuildStart();
+                UpdatePartDataOnBuildComplete();
+            }
+
+            UpdatePartDataOnLaunch();
+
+            TimeToBuildManager.Instance.LaunchScheduler.ScheduleLaunch(schedule);
+
+            if (!(VesselToLaunch is null))
+            {
+                var tempFile = KSPUtil.ApplicationRootPath + "saves/" + HighLogic.SaveFolder + "/Ships/temp.craft";
+                VesselToLaunch.ShipConstruct.SaveShip().Save(tempFile);
+
+                FlightDriver.StartWithNewLaunch(tempFile, VesselToLaunch.ShipConstruct.missionFlag, VesselToLaunch.LaunchSiteName, new VesselCrewManifest());
+
+                VesselToLaunch = null;
+            }
+            else if (HighLogic.LoadedSceneIsEditor) EditorLogic.fetch.launchVessel();
         }
 
-        public void OnEditorLaunchEarliest()
+        public DialogGUIButton GetLaunchVesselButton(bool buildAndLaunch, LaunchScheduler.Schedule schedule)
         {
-            if (!HighLogic.LoadedSceneIsEditor) return;
+            var buttonText = TimeToBuildManager.Instance.LaunchScheduler.GetLaunchText(schedule);
+            var launchTime = TimeToBuildManager.Instance.LaunchScheduler.GetLaunchTime(schedule);
 
-            PartsToBuild = GatherCurrentShipConstructBuildParts();
-            var workChunks = ComputeWorkChunks();
-
-            if (TryStartBuild(workChunks, false))
+            Callback callback = () =>
             {
-                LaunchScheduler.ScheduleLaunch(LaunchScheduler.LaunchTimeEarliest, EditorLogic.fetch.ship.shipName);
-                EditorLaunchVessel();
-            }
-        }
+                LaunchVessel(buildAndLaunch, schedule);
+            };
 
-        public void OnEditorLaunchNextMorning()
-        {
-            if (!HighLogic.LoadedSceneIsEditor) return;
-            
-            PartsToBuild = GatherCurrentShipConstructBuildParts();
-            var workChunks = ComputeWorkChunks();
-
-            if (TryStartBuild(workChunks, false))
-            {
-                LaunchScheduler.ScheduleLaunch(LaunchScheduler.LaunchTimeNextMorning, EditorLogic.fetch.ship.shipName);
-                EditorLaunchVessel();
-            }
+            return GetBuildDialogButton(buttonText, callback, launchTime);
         }
 
         public override DialogGUIButton[] GetStartWorkItemDialogButtons()
@@ -420,8 +401,8 @@ namespace TimeToBuild.Facilities
             return new DialogGUIButton[3]
             {
                 GetBuildDialogButton(LocalizerCache.StartBuild, OnStartWork),
-                GetBuildDialogButton(LocalizerCache.WarpToEarliestLaunch, OnEditorLaunchEarliest, LaunchScheduler.LaunchTimeEarliest),
-                GetBuildDialogButton(LocalizerCache.WarpToNextMorning, OnEditorLaunchNextMorning, LaunchScheduler.LaunchTimeNextMorning)
+                GetLaunchVesselButton(true, LaunchScheduler.Schedule.Earliest),
+                GetLaunchVesselButton(true, LaunchScheduler.Schedule.NextMorning)
             };
         }
     }
