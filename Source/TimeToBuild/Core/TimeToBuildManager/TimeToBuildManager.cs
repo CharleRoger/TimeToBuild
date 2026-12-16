@@ -42,6 +42,7 @@ namespace TimeToBuild.Core
             StartCoroutine(InitialiseCalendar_Coroutine());
 
             GameEvents.onGameStateSave.Add(OnSave);
+            GameEvents.onVesselRecovered.Add(OnVesselRecovered);
         }
 
         protected void Update()
@@ -53,12 +54,17 @@ namespace TimeToBuild.Core
         {
             // Bit of a hack, but trying to warp any earlier won't work
 
-            if (LaunchScheduler.LaunchScheduled) LaunchScheduler.WarpToLaunchTime();
+            LaunchScheduler.WarpToLaunchIfScheduled();
         }
 
         protected void OnDestroy()
         {
             GameEvents.onGameStateSave.Remove(OnSave);
+        }
+
+        public void OnVesselRecovered(ProtoVessel protoVessel, bool quick)
+        {
+            if (Profile.UsePartStore) Scenario.PartStore.AddAllPartsFromProtoVessel(protoVessel);
         }
 
         public Dictionary<WorkTime.WorkTimeIdentifier, double> GetWorkRates()
@@ -73,7 +79,7 @@ namespace TimeToBuild.Core
                 var facility = buildTime.Key.Facility;
 
                 var facilityVariable = new Dictionary<string, double>();
-                facilityVariable["facility_level"] = GetFacilityLevel(buildTime.Key.Facility);
+                facilityVariable[VariableFacilityLevel] = GetFacilityLevel(buildTime.Key.Facility);
                 workRates[buildTime.Key] = FormulaParser.ParseAndComputeFormula(buildTime.Value.TimeFormula.Rate, timeUnitVariables, facilityVariables, facilityVariable);
             }
 
@@ -84,7 +90,7 @@ namespace TimeToBuild.Core
                 var facility = researchTime.Key.Facility;
 
                 var facilityVariable = new Dictionary<string, double>();
-                facilityVariable["facility_level"] = GetFacilityLevel(researchTime.Key.Facility);
+                facilityVariable[VariableFacilityLevel] = GetFacilityLevel(researchTime.Key.Facility);
                 workRates[researchTime.Key] = FormulaParser.ParseAndComputeFormula(researchTime.Value.TimeFormula.Rate, timeUnitVariables, facilityVariables, facilityVariable);
             }
 

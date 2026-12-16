@@ -8,21 +8,6 @@ namespace TimeToBuild.Core
     [KSPAddon(KSPAddon.Startup.EditorAny, false)]
     public class TimeToBuildManagerEditor : TimeToBuildManager
     {
-        protected new void OnSave(ConfigNode node)
-        {
-            if (!LaunchScheduler.LaunchScheduled) return;
-
-            base.OnSave(node);
-
-            if (!ScrapYardUseInventory) return;
-
-            var buildParts = BuildFacility.GatherBuildParts(EditorLogic.fetch.ship.parts);
-            foreach (var buildPart in buildParts)
-            {
-                if (buildPart.ReuseFromInventory) ScrapYard.ScrapYard.Instance.TheInventory.RemovePart(buildPart.ID);
-            }
-        }
-
         protected new void Start()
         {
             base.Start();

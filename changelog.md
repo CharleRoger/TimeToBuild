@@ -1,3 +1,13 @@
+# 0.4.0
+- Changed formula variable formatting from snake_case to PascalCase. Note that time constants remain lower case (`year`, `day`, `hour`, `minute`, `second`).
+- Removed ScrapYard as a dependency and replaced its functionality with a native part store and part tracker.
+  - Part store:
+    - Recovered parts are automatically added to the store with a unique id.
+    - Stored parts are automatically used when a vessel begins constructed.
+    - If a reused part has a greater dry mass or cost than the state stored at recovery, the difference will be treated as a new part when computing build times.
+  - Part tracker:
+    - The usage of a part is tracked by a number of counters which can be referenced in time formulae (see README.md for details)
+    - To demonstrate the new functionality, the default profile refurbishment time now includes a gradual buff for parts which are repeatedly recovered and reflown.
 # 0.3.1
 - Changed Development time for vessels to base its rate calculation on the level of the R&D facility rather than the VAB or SPH.
 - Added the ability to configure "dry resources" which contribute to the `dry_mass` of a vehicle in time formulae.

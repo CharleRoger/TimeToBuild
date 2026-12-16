@@ -12,7 +12,13 @@ namespace TimeToBuild.Work
             public double WetMass;
             public double DryCost;
             public double WetCost;
-            public int NumBuilds;
+            public int NumPartBuilds;
+            public int NumPartReuses;
+            public int NumPartFlights;
+            public int NumVesselBuilds;
+            public int NumVesselReuses;
+            public int NumVesselFlights;
+            public Part Part;
         }
 
         [Persistent]

@@ -49,17 +49,30 @@ Custom configurations can be described via a `TimeToBuildConfig` node with any n
 `BuildTime` additionally take the following fields:
 - Any number of `Facility`s in which to operate, e.g. on construction of a vessel in the VAB/SPH and/or rollout of the vessel onto the launchpad/runway: `Launchpad`, `Runway`, `VehicleAssemblyBuilding`, `SpaceplaneHangar`.
 - `WholeVessel = true` or `PerNewPart = true` and/or `PerReusedPart = true`, specifies whether the formula applies to the whole vessel or as a sum over new or recovered parts.
+  - Note that a reused part may activate a `BuildTime` node for new parts if the dry mass or cost of the part at the time of build are greater than they were upon recovery.
 
 Each `BuildTime` and `ResearchTime` node must define one `TimeFormula` node which itself has three fields, `Work`, `Rate`, and `Overhead`, with the total time computed as `Work / Rate + Overhead`. Each of the three fields is an arbitrary mathematical formula with the following constraints:
   - Supports all the basic mathematical operations `+ - * / ^ ( )`.
   - The following variables are currently recognised:
     - Time units: `year`, `day` (of the home planet), `hour`, `minute`, `second`.
-    - Facility levels: `facility_level` (current assembly/launch facility), `Administration_level`, `AstronautComplex_level`, `Launchpad_level`, `MissionControl_level`, `ResearchAndDevelopment_level`, `Runway_level`, `SpaceplaneHangar_level`, `TrackingStation_level`, `VehicleAssemblyBuilding_level`.
-    - Whole-vessel properties (`BuildTime` only): `dry_cost`, `dry_mass`, `wet_mass`, `wet_cost`, `num_parts`.
-    - Individual part properties (`BuildTime` only): `num_builds` (tracked by ScrapYard), `dry_cost`, `dry_mass`, `wet_mass`, `wet_cost`.
-	- Tech tree node properties (`ResearchTime` only): `cost`.
+    - Facility levels: `FacilityLevel` (current assembly/launch facility), `AdministrationLevel`, `AstronautComplexLevel`, `LaunchpadLevel`, `MissionControlLevel`, `ResearchAndDevelopmentLevel`, `RunwayLevel`, `SpaceplaneHangarLevel`, `TrackingStationLevel`, `VehicleAssemblyBuildingLevel`.
+    - Part properties used in `BuildTime` nodes for individual parts or whole vessels:
+      - `DryCost`
+      - `DryMass`
+      - `WetMass`
+      - `WetCost`
+      - `NumParts`
+    - Part properties used in `BuildTime` nodes only for individual parts:
+      - `NumPartBuilds` counts each unique part of this kind which has been built new on a fully constructed vessel.
+      - `NumPartReuses` counts each unique part of this kind which has been recovered and reused on a fully constructed vessel.
+      - `NumPartFlights` counts each unique part of this kind which has been present on a launched vessel.
+      - `NumVesselBuilds` counts each vessel which has been fully constructed containing a newly built part of this kind.
+      - `NumVesselReuses` counts each vessel which has been fully constructed containing a reused part of this kind.
+      - `NumVesselFlights` counts each vessel which has been launched containing a part of this kind.
+    - Tech tree node properties used in `ResearchTime` nodes:
+      - `Cost`
 
-A `DryResources` node can define any number of `ResourceName` fields to specify resources which contribute to the `dry_mass` of a vessel or part in the time formulae described above.
+A `DryResources` node can define any number of `ResourceName` fields to specify resources which contribute to the `DryMass` of a vessel or part in the time formulae described above.
 
 ### Planned features
 
@@ -75,7 +88,7 @@ Vessels built in the background are added to storage upon completion rather than
 The launchpad and runway now display stored vessels rather than all vessel designs.
 - Vessels under construction are listed but cannot be launched yet.
 - A completed vessel in storage can be rolled out and launched as normal with selected crew where applicable.
-- A completed vessel can be moved back to assembly where it is converted into ScrapYard inventory parts.
+- A completed vessel can be moved back to assembly where it is dismantled and converted into stored parts.
 
 #### Recovery and reuse
 
@@ -87,7 +100,6 @@ Facility upgrades unlock additional "team" slots. Multiple teams can be assigned
 
 ## Dependencies
 
-- [ScrapYard (2.2.99.1)](https://github.com/zer0Kerbal/ScrapYard)
 - [BackgroundResourceProcessing (0.3.0)](https://github.com/Phantomical/BackgroundResourceProcessing) (Not a hard dependency, but essentially required for expected simulation behaviour)
 
 ## Compatibility
